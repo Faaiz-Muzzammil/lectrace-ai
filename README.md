@@ -420,8 +420,8 @@ Lectrace is our own design and code. The libraries and models below do the parsi
 
 | Member | Contribution |
 | --- | --- |
-| **Faaiz Muzzammil** (580525) | **Developer.** Built Lectrace: the agents and LangGraph pipeline, retrieval and concept graph, the API, the web app, the evaluation harness and tests, and the hosted demo. |
-| **Muhammad Masood Zaman** (539471) | **Ideator.** Came up with the idea of tracing each exam question back to the lectures that taught it, and the problem Lectrace sets out to solve. |
+| **Faaiz Muzzammil** (580525) | **Idea and development.** Came up with Lectrace: tracing each exam question back to the lectures that taught it. Built it: the agents and LangGraph pipeline, retrieval and concept graph, the API, the web app, the evaluation harness and tests, and the hosted demo. |
+| **Muhammad Masood Zaman** (539471) | **Feature ideas.** Suggested ideas for features of the app. |
 
 Built for the Generative AI course.
 
