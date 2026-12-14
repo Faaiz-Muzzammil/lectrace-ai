@@ -149,8 +149,23 @@ Open **http://localhost:3000** and choose **Load the sample course**.
 - Everyone who opens the demo shares one database, and it resets when the API has been idle for 20 minutes. Choose **Load the sample course** to start again.
 - The first request after an idle spell wakes the API, which takes a few seconds.
 - The demo key is on Gemini's free tier, so your own exam papers are split by rules and are not audited (see [Privacy and scope](#privacy-and-scope)). The sample course is audited in full.
+- Don't upload unreleased exam papers to the demo: anyone with the link can see them until it resets.
 
-To deploy your own copy: `pip install modal`, `modal token new`, `python deploy/modal_secret.py` (stores `GEMINI_API_KEY` from `backend/.env`), then `modal deploy deploy/modal_app.py`. Import `frontend/` into Vercel with `NEXT_PUBLIC_API_URL` set to the API address Modal prints, and set `LECTRACE_WEB_ORIGIN` to the Vercel address before deploying the API.
+**Updating the demo.** Every push to `main` rebuilds the web app on Vercel, which is connected to this repository. The API does not redeploy on push: after changing `backend/`, run `modal deploy deploy/modal_app.py`.
+
+**Deploying your own copy.**
+
+1. **API on Modal** (the free Starter plan covers a demo):
+   ```bash
+   pip install modal
+   modal token new                      # log in
+   python deploy/modal_secret.py        # stores GEMINI_API_KEY from backend/.env as a Modal secret
+   modal deploy deploy/modal_app.py     # prints the API address
+   ```
+   The model and rate settings are copied from `backend/.env`. The API accepts changes only from `https://lectrace-ai.vercel.app`; set `LECTRACE_WEB_ORIGIN` to your own web app's address when you run `modal deploy`.
+2. **Web app on Vercel:** import this repository, set **Root Directory** to `frontend`, and add the environment variable `NEXT_PUBLIC_API_URL` with the API address from step 1.
+
+The API can't run on Vercel itself: it needs a long-lived process for audit runs and more room than a serverless function allows.
 
 <br>
 
@@ -219,6 +234,8 @@ All settings live in `backend/.env`. Start from [`backend/.env.example`](backend
 | `LECTRACE_ALLOW_REMOTE` | `false` | Must be `true` before the API will listen on anything but this machine. |
 | `LECTRACE_MAX_JSON_MB` | `4` | Size limit for requests that are not file uploads. |
 | `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | none | Turn on Langfuse tracing. |
+
+The web app reads one setting, `NEXT_PUBLIC_API_URL`: where the API is. It defaults to `http://127.0.0.1:8000`, so local use needs nothing.
 
 **Optional extras:** `pip install -r requirements-optional.txt` adds Docling (OCR for scanned PDFs; a large install) and Langfuse.
 
@@ -295,7 +312,7 @@ One earlier single run of the agents on the mid-semester paper (14 December 2026
 - **Cost and quota.** A ten-question paper takes about 60 to 150 model calls on its first run. Free-tier Gemini keys allow few calls a day on Flash models, so a free key needs the Flash-Lite models (see [Configuration](#configuration)).
 - **Own papers need a paid-tier key.** Until `LECTRACE_GEMINI_PAID_TIER=true`, only the sample course's papers are sent to the model (see [Privacy and scope](#privacy-and-scope)).
 - **File types.** Old `.ppt` files must be converted to `.pptx`. Scanned PDFs need the optional Docling install.
-- **One machine, one user.** No login, and not meant to be exposed to a network.
+- **One machine, one user.** No login, and not meant to be exposed to a network. The live demo is public, so it is shared by every visitor and resets after 20 idle minutes.
 - **The baseline's prompt is capped** at 180,000 characters of lecture text; the sample course fits, a larger course would be truncated for the baseline (the harness reports this).
 
 <br>
@@ -321,6 +338,7 @@ npm run typecheck
 ```
 lectrace_ai/
 ├── run.ps1                  one-command setup and launch (Windows)
+├── deploy/                  hosted demo: modal_app.py (API on Modal), modal_secret.py (stores the Gemini key)
 ├── data/                    the dataset: labels.csv (ground truth), lectures.csv, README
 ├── results/                 evaluation output: metrics.csv, results.md, fix_review.csv
 ├── backend/
@@ -361,16 +379,18 @@ lectrace_ai/
 | Recordings | Gemini Files API and video clipping (`generate_content`), HTML5 media with byte-range streaming |
 | Web app | Next.js, React, Tailwind CSS, Radix UI, Motion, SWR |
 | Evaluation | scikit-learn, Langfuse (optional) |
+| Demo hosting | Vercel (web app), Modal (API) |
 
 <br>
 
 ## Privacy and scope
 
 > [!IMPORTANT]
-> Lectrace runs on **one machine**. The API listens on `127.0.0.1` only and has **no login**. Don't expose it to a network as it is.
+> Lectrace runs on **one machine**. The API listens on `127.0.0.1` only and has **no login**. Don't expose it to a network as it is. The [live demo](#live-demo) does, on purpose, and holds nothing but the sample course.
 
 - The API has no login, so it guards against other web pages open in the same browser. It answers only to `localhost`, `127.0.0.1` and `::1` (no DNS rebinding). It accepts changes only from the web app's origin (no cross-site form posts). It caps request sizes before anything is written to disk. It refuses Office files that would unpack to gigabytes. It sends `no-store`, `nosniff` and frame-blocking headers. The web app sends a content security policy.
 - `python -m lectrace` refuses to listen on a network address unless `LECTRACE_ALLOW_REMOTE=true`.
+- The [live demo](#live-demo) is the one public instance, and it is for the sample course only. It answers to any host name (its address is assigned by Modal) but still accepts changes only from the demo web app. Its database is temporary and shared by every visitor.
 - Lecture files, papers and the vector index stay in `backend/data/`. Embeddings are computed on your machine.
 - Only the passages and questions an agent is working on are sent to the Gemini API, in stateless calls (`store=false`).
 - A lecture recording is the one exception: it is too large to resend, so it is uploaded once through Gemini's Files API, read, and deleted from Google as soon as it has been read. Your copy stays in `backend/data/uploads/`.
