@@ -1,0 +1,14 @@
+# Normalise line endings in the repo; check out with the platform's native endings.
+* text=auto
+
+# Windows scripts keep CRLF so PowerShell runs them cleanly.
+*.ps1 text eol=crlf
+
+# Binary files: never touch.
+*.png  binary
+*.jpg  binary
+*.ico  binary
+*.pdf  binary
+*.docx binary
+*.pptx binary
+*.xlsx binary

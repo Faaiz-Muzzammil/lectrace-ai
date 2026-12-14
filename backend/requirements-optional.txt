@@ -1,0 +1,8 @@
+# Optional extras. The app runs without these.
+
+# Layout-aware PDF parsing and OCR for scanned lecture notes.
+# Large install (pulls PyTorch). Enable with LECTRACE_PDF_ENGINE=docling or leave on "auto".
+docling>=2.15
+
+# LLM tracing. Enabled when LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY are set.
+langfuse>=3.0

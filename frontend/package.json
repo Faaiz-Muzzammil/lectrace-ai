@@ -1,0 +1,44 @@
+{
+  "name": "lectrace-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@number-flow/react": "^0.6.2",
+    "@radix-ui/react-collapsible": "^1.2.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "animejs": "^5.0.0",
+    "ansi-to-react": "^6.2.6",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cn": "^0.5.2",
+    "d3-shape": "^3.2.1",
+    "lucide-react": "latest",
+    "motion": "^14.14.0",
+    "next": "latest",
+    "postcss": "^8.5.34",
+    "radix-ui": "^1.8.1",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-use-measure": "^2.1.7",
+    "swr": "latest",
+    "tailwind-merge": "^3.7.2",
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/d3-shape": "^3.2.0",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "typescript": "latest"
+  },
+  "overrides": {
+    "magic-string": "^0.30.21"
+  }
+}
