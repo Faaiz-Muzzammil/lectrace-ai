@@ -2,6 +2,13 @@
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 
+/** True when the API runs on this machine; false for the hosted demo, which may be waking up. */
+export const IS_LOCAL_API = /^https?:\/\/(localhost|127\.|\[::1\])/i.test(API_URL);
+
+const UNREACHABLE = IS_LOCAL_API
+  ? `Cannot reach the Lectrace server at ${API_URL}. Start it with “python -m lectrace” in the backend folder.`
+  : "Cannot reach the Lectrace server. If the demo has been idle it may take a minute to wake up. Try again shortly.";
+
 const READ_TIMEOUT_MS = 30_000;
 
 export class ApiError extends Error {
@@ -50,10 +57,7 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
     if (e instanceof DOMException && e.name === "TimeoutError") {
       throw new ApiError("The Lectrace server took too long to answer. Try again in a moment.", 0);
     }
-    throw new ApiError(
-      `Cannot reach the Lectrace server at ${API_URL}. Start it with “python -m lectrace” in the backend folder.`,
-      0,
-    );
+    throw new ApiError(UNREACHABLE, 0);
   }
   if (!res.ok) throw await parseError(res);
   if (res.status === 204) return undefined as T;
@@ -71,7 +75,7 @@ export function uploadForm<T>(path: string, body: FormData, onProgress?: (done: 
       if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total);
     };
     xhr.onerror = () =>
-      reject(new ApiError(`Cannot reach the Lectrace server at ${API_URL}. Start it with “python -m lectrace” in the backend folder.`, 0));
+      reject(new ApiError(UNREACHABLE, 0));
     xhr.onload = async () => {
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve((xhr.responseText ? JSON.parse(xhr.responseText) : undefined) as T);

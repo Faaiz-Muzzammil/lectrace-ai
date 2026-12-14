@@ -18,9 +18,9 @@ a revised paper, an audit report and an OBE sheet. Nothing changes without the t
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-000000?style=flat-square&logo=react&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini_API-000000?style=flat-square&logo=googlegemini&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-142-000000?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-147-000000?style=flat-square)
 
-[How it works](#how-it-works) · [Quick start](#quick-start) · [Data](#data) · [Accuracy](#how-accuracy-is-protected) · [Evaluation](#evaluation) · [Failure cases](#failure-cases) · [Limitations](#limitations) · [Credits](#credits)
+**[Live demo](https://lectrace-ai.vercel.app)** · [How it works](#how-it-works) · [Quick start](#quick-start) · [Data](#data) · [Accuracy](#how-accuracy-is-protected) · [Evaluation](#evaluation) · [Failure cases](#failure-cases) · [Limitations](#limitations) · [Credits](#credits)
 
 </div>
 
@@ -139,6 +139,18 @@ Open **http://localhost:3000** and choose **Load the sample course**.
 > [!NOTE]
 > The first lecture upload downloads the embedding model (`bge-small-en-v1.5`, about 130 MB) once.
 > Without an API key you can still upload and search lectures, define outcomes, and parse and edit papers. The concept graph and audits need the model, and a recording needs its transcript attached.
+
+<br>
+
+### Live demo
+
+**https://lectrace-ai.vercel.app** runs the same code: the web app on Vercel, the API on [Modal](https://modal.com) (`deploy/modal_app.py`).
+
+- Everyone who opens the demo shares one database, and it resets when the API has been idle for 20 minutes. Choose **Load the sample course** to start again.
+- The first request after an idle spell wakes the API, which takes a few seconds.
+- The demo key is on Gemini's free tier, so your own exam papers are split by rules and are not audited (see [Privacy and scope](#privacy-and-scope)). The sample course is audited in full.
+
+To deploy your own copy: `pip install modal`, `modal token new`, `python deploy/modal_secret.py` (stores `GEMINI_API_KEY` from `backend/.env`), then `modal deploy deploy/modal_app.py`. Import `frontend/` into Vercel with `NEXT_PUBLIC_API_URL` set to the API address Modal prints, and set `LECTRACE_WEB_ORIGIN` to the Vercel address before deploying the API.
 
 <br>
 
@@ -295,7 +307,7 @@ cd backend
 .venv/Scripts/python -m pytest
 ```
 
-The **142 tests** never call Gemini. A scripted model plays each agent against the real pipeline. It makes real tool calls, quotes real passage text, and submits through the same schemas, so retrieval, citation checking, the fix loop and exports run as they do in production. The Gemini request format is checked against the installed SDK with a mock transport.
+The **147 tests** never call Gemini. A scripted model plays each agent against the real pipeline. It makes real tool calls, quotes real passage text, and submits through the same schemas, so retrieval, citation checking, the fix loop and exports run as they do in production. The Gemini request format is checked against the installed SDK with a mock transport.
 
 ```bash
 cd frontend
@@ -324,7 +336,7 @@ lectrace_ai/
 │   │   ├── sample/          the sample course (content.py), its files (build.py) and data/ export (dataset.py)
 │   │   ├── api.py           FastAPI endpoints and input validation
 │   │   └── services.py      ingestion, graph build and audit runs
-│   ├── tests/               142 tests, including end-to-end runs through the real graphs
+│   ├── tests/               147 tests, including end-to-end runs through the real graphs
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/
@@ -379,7 +391,7 @@ Lectrace is our own design and code. The libraries and models below do the parsi
 - **Free-tier handling:** a model client with a persistent response cache, per-model rate limits, fallback models and short, terse prompts.
 - **Recordings:** class recordings and transcripts turned into timed, citable passages.
 - **Outputs:** the revised paper, audit report and OBE sheet, and a before/after view.
-- **The dataset and evaluation:** the sample course and its labels, the single-prompt baseline, the evaluation harness, and 142 tests with a scripted model.
+- **The dataset and evaluation:** the sample course and its labels, the single-prompt baseline, the evaluation harness, and 147 tests with a scripted model.
 - **The web app** (Next.js) and API (FastAPI).
 
 <br>

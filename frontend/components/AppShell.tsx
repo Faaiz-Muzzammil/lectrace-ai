@@ -6,7 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import useSWR from "swr";
 import { ThemeSwitch, useResolvedTheme } from "@/components/theme";
-import { API_URL, fetcher, type Course, type Health, type Paper, type PaperBrief } from "@/lib/api";
+import { API_URL, IS_LOCAL_API, fetcher, type Course, type Health, type Paper, type PaperBrief } from "@/lib/api";
 import { Mark } from "./Mark";
 import { Dialog } from "./ui";
 
@@ -115,7 +115,7 @@ function StatusButton() {
   const offline = !!error && !data;
   const noKey = !!data && !data.llm.configured;
   const bad = offline || noKey;
-  const word = offline ? "Server not running" : noKey ? "AI key missing" : data ? "AI ready" : "Connecting";
+  const word = offline ? (IS_LOCAL_API ? "Server not running" : "Server waking up") : noKey ? "AI key missing" : data ? "AI ready" : "Connecting";
   const tip = useTip(word);
   return (
     <>
@@ -125,7 +125,7 @@ function StatusButton() {
       </button>
       {open && (
         <Dialog
-          title={offline ? "The Lectrace server is not running" : noKey ? "Add a Gemini API key" : "System status"}
+          title={offline ? (IS_LOCAL_API ? "The Lectrace server is not running" : "The demo server is waking up") : noKey ? "Add a Gemini API key" : "System status"}
           onClose={() => setOpen(false)}
           actions={<button className="btn" onClick={() => setOpen(false)}>Close</button>}
         >
@@ -134,10 +134,14 @@ function StatusButton() {
               <p>
                 The web app could not reach <span className="mono">{API_URL}</span>.
               </p>
-              <p>
-                Open a terminal in the <span className="mono">backend</span> folder and run{" "}
-                <span className="mono">.venv\Scripts\python -m lectrace</span>. This page reconnects by itself.
-              </p>
+              {IS_LOCAL_API ? (
+                <p>
+                  Open a terminal in the <span className="mono">backend</span> folder and run{" "}
+                  <span className="mono">.venv\Scripts\python -m lectrace</span>. This page reconnects by itself.
+                </p>
+              ) : (
+                <p>The demo server sleeps when nobody has used it for a while and takes about a minute to wake. This page reconnects by itself.</p>
+              )}
             </div>
           ) : noKey ? (
             <div className="stack gap-12 muted">
