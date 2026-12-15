@@ -262,7 +262,7 @@ export function HeroCheck() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div ref={root} className="hc" role="img"
+      <div ref={root} className="hc" data-loop role="img"
         aria-label="A replay of a check on the sample midterm. Six AI helpers each have a cursor on the paper. Q1 passes: it is taught in Lecture 7, Week 4. Q4 needs Cohen's d, which no lecture teaches, so the Rewriter suggests a fair rewrite. Q5 is only taught in Week 11, after the Week 9 exam.">
         <div className="hc-view" ref={view} aria-hidden>
           <div className="hc-canvas" ref={canvas} style={{ transform: `translateY(${-shift}px)` }}>

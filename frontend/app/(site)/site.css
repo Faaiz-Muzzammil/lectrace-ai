@@ -176,8 +176,8 @@
   top: 0;
   z-index: var(--z-bar);
   background: var(--glass);
-  backdrop-filter: saturate(1.6) blur(16px);
-  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--grid);
 }
 
@@ -345,15 +345,6 @@
   color: var(--steel);
   max-width: 44ch;
 }
-
-/* the React Bits dot field behind the hero, fading out towards the bottom */
-.hero-field {
-  position: absolute;
-  inset: 0;
-  -webkit-mask-image: radial-gradient(80% 70% at 60% 30%, #000 30%, transparent 80%);
-  mask-image: radial-gradient(80% 70% at 60% 30%, #000 30%, transparent 80%);
-}
-
 
 .hero h1 {
   margin-top: 0;
@@ -2453,7 +2444,6 @@
   from {
     opacity: 0;
     transform: translateY(16px);
-    filter: blur(6px);
   }
 }
 
@@ -2868,8 +2858,11 @@
   background: var(--glass-soft);
   border: 1px solid var(--grid);
   box-shadow: var(--shadow-pop);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+}
+
+/* loops rest while their block is off screen (SiteMotion.tsx sets data-offscreen) */
+[data-loop][data-offscreen] :is(*, *::before, *::after) {
+  animation-play-state: paused !important;
 }
 
 /* a fixed window onto the paper, which glides to follow the work */

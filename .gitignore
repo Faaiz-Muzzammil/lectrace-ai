@@ -69,11 +69,9 @@ frontend/AGENTS.md
 
 # ─── AI design tooling (local workspace, not part of the product) ─────────
 .agents/
-.claude/
 .impeccable/
 .taste-skill/
 skills-lock.json
-CLAUDE.local.md
 
 # ─── Editors and OS ───────────────────────────────────────────────────────
 .vscode/

@@ -23,7 +23,6 @@ import BlurText from "@/components/reactbits/BlurText";
 import GlareHover from "@/components/reactbits/GlareHover";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import { Count } from "@/components/site/Count";
-import { HeroField } from "@/components/site/HeroField";
 import { HeroTitle } from "@/components/site/HeroTitle";
 import { Magnetic } from "@/components/site/Magnetic";
 import { SampleButton } from "@/components/site/SampleButton";
@@ -143,7 +142,6 @@ export default function Landing() {
     <>
       {/* ───────────── hero: headline, then the sample course in a black app window ───────────── */}
       <section className="hero" aria-labelledby="hero-title">
-        <HeroField />
         <div className="shell hero-in" data-enter>
           <div className="hero-grid">
             <div className="hero-copy">
@@ -375,7 +373,7 @@ export default function Landing() {
             </p>
           </div>
 
-          <div className="pipe" aria-hidden>
+          <div className="pipe" data-loop aria-hidden>
             <span className="pipe-line">
               <i />
             </span>

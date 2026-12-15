@@ -11,6 +11,9 @@ import { useLayoutEffect } from "react";
  * Fail-safe: the hidden "before" states only apply once `html.motion-ready` is set here, so with
  * no script nothing is hidden. Blocks already on screen when this runs are marked at once, so
  * nothing visible blinks out and back. Reduced motion never sees a hidden state (CSS media query).
+ *
+ * Also marks each `[data-loop]` block with `data-offscreen` while it is out of view, so its
+ * looping animations stop costing frames during scroll.
  */
 export function SiteMotion() {
   const pathname = usePathname();
@@ -37,7 +40,15 @@ export function SiteMotion() {
     }
     document.documentElement.classList.add("motion-ready");
 
-    return () => io.disconnect();
+    const loops = new IntersectionObserver((entries) => {
+      for (const e of entries) (e.target as HTMLElement).toggleAttribute("data-offscreen", !e.isIntersecting);
+    });
+    document.querySelectorAll("[data-loop]").forEach((el) => loops.observe(el));
+
+    return () => {
+      io.disconnect();
+      loops.disconnect();
+    };
   }, [pathname]);
 
   return null;

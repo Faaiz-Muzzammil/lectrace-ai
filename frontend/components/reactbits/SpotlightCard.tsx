@@ -176,7 +176,7 @@ const SpotlightCard = ({
 
     const tick = (now: number) => {
       raf = 0;
-      if (!alive) return;
+      if (!alive || !state.visible) return;
       const s = settingsRef.current;
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
@@ -203,6 +203,8 @@ const SpotlightCard = ({
         ty += (rect.height * (0.5 + 0.3 * Math.sin(state.time * 0.61 + 1.3)) - ty) * (drift / 0.6);
         target = 0.6;
       }
+      // Unlit and nothing to light it: leave the gradients alone, so scrolling does not repaint the card.
+      if (target === 0 && state.presence === 0 && state.flare === 0 && !state.pressed && drawn.light) return;
       if (state.presence < 0.02 && target > 0 && !s.ambient) {
         state.x = tx;
         state.y = ty;
@@ -223,7 +225,7 @@ const SpotlightCard = ({
     };
 
     const wake = () => {
-      if (raf || !alive) return;
+      if (raf || !alive || !state.visible) return;
       last = performance.now();
       raf = requestAnimationFrame(tick);
     };
