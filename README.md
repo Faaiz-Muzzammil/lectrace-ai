@@ -20,7 +20,7 @@ a revised paper, an audit report and an OBE sheet. Nothing changes without the t
 ![Gemini](https://img.shields.io/badge/Gemini_API-000000?style=flat-square&logo=googlegemini&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-149-000000?style=flat-square)
 
-**[Live demo](https://lectrace-ai.vercel.app)** · [How it works](#how-it-works) · [Quick start](#quick-start) · [Data](#data) · [Accuracy](#how-accuracy-is-protected) · [Evaluation](#evaluation) · [Failure cases](#failure-cases) · [Limitations](#limitations) · [Credits](#credits)
+**[Live demo](https://lectrace-ai.vercel.app)** · [Try it](#try-it-in-a-few-minutes) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Data](#data) · [Accuracy](#how-accuracy-is-protected) · [Evaluation](#evaluation) · [Results](#results) · [Failure cases](#failure-cases) · [Limitations](#limitations) · [Team](#team) · [Credits](#credits)
 
 </div>
 
@@ -38,6 +38,18 @@ Before an exam, a teacher needs to know four things about each question:
 Checking this by hand, question by question against weeks of slides, takes a long time and things get missed. Lectrace does the check and backs every verdict with the lecture passage and teaching week it relied on. **The teacher still makes every decision.**
 
 **Who it's for:** university teachers and exam committees in the days before a quiz, midterm or final, holding a draft paper and the lectures they actually gave. Departments that report on outcome-based education (OBE) also get the CLO and Bloom mapping for each question, which they otherwise build by hand.
+
+<br>
+
+## Try it in a few minutes
+
+No installation or key needed. The submitted version is tagged [`final`](https://github.com/Faaiz-Muzzammil/lectrace-ai/tree/final).
+
+1. Open the [live demo](https://lectrace-ai.vercel.app) and choose **Try the sample course**. If nobody has used it for a while, the server may take up to a minute to wake.
+2. Open the **Mid-Semester Exam** (Week 9, six questions). Three of its questions have a planted problem.
+3. Choose **Check the exam** and watch the agents work. A full check took five to seven minutes in our runs.
+4. Open a flagged question to see the lecture evidence, then approve, edit or reject the suggested wording.
+5. Download the revised paper, the check report and the outcomes sheet.
 
 <br>
 
@@ -107,7 +119,12 @@ Text written by the model is marked *transcribed by AI* or *described by AI* whe
 
 ## Quick start
 
-**Requirements:** Python 3.11+ (the scripts use 3.12), Node.js 20+, and a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
+**Requirements:** Python 3.11+ (the scripts use 3.12), Node.js 20.9+, and a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
+
+```bash
+git clone https://github.com/Faaiz-Muzzammil/lectrace-ai.git
+cd lectrace-ai
+```
 
 ### Windows: one command
 
@@ -134,7 +151,7 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:3000** and choose **Load the sample course**.
+Open **http://localhost:3000** and choose **Try the sample course**.
 
 > [!NOTE]
 > The first lecture upload downloads the embedding model (`bge-small-en-v1.5`, about 130 MB) once.
@@ -146,8 +163,8 @@ Open **http://localhost:3000** and choose **Load the sample course**.
 
 **https://lectrace-ai.vercel.app** runs the same code: the web app on Vercel, the API on [Modal](https://modal.com) (`deploy/modal_app.py`).
 
-- Everyone who opens the demo shares one database, and it resets when the API has been idle for 20 minutes. Choose **Load the sample course** to start again.
-- The first request after an idle spell wakes the API, which takes a few seconds.
+- Everyone who opens the demo shares one database, and it resets when the API has been idle for 20 minutes. Choose **Try the sample course** to start again.
+- The first request after an idle spell wakes the API, which can take from a few seconds to a minute.
 - The demo key is on Gemini's free tier, so your own exam papers are split by rules and are not audited (see [Privacy and scope](#privacy-and-scope)). The sample course is audited in full.
 - Don't upload unreleased exam papers to the demo: anyone with the link can see them until it resets.
 
@@ -187,7 +204,7 @@ The dataset is in [`data/`](data/). It is **self-built**: one course, condensed 
 
 The planted gaps cover every kind of problem Lectrace checks for: a topic in no lecture, a topic only named in passing, a topic taught after the exam, a missing prerequisite, and a question whose Bloom level does not fit its CLO.
 
-The repository holds no binary course files. The decks, transcript and papers are generated from [`backend/lectrace/sample/content.py`](backend/lectrace/sample/content.py) when you choose **Load the sample course**, and `data/labels.csv` is exported from the same file (`python -m lectrace.sample.dataset`; a test fails if they drift apart).
+The repository holds no binary course files. The decks, transcript and papers are generated from [`backend/lectrace/sample/content.py`](backend/lectrace/sample/content.py) when you choose **Try the sample course**, and `data/labels.csv` is exported from the same file (`python -m lectrace.sample.dataset`; a test fails if they drift apart).
 
 <br>
 
@@ -288,17 +305,29 @@ Two measures need a person: mark each row of `results/fix_review.csv` with `y` o
 ## Results
 
 > [!NOTE]
-> The five-run comparison has not been run yet, so there are no numbers to report here. Run the command above; `results/metrics.csv` is the source for any numbers on the slides or in the video.
+> The five-run comparison with the baseline has not been run, so this README makes no claim that Lectrace beats a single prompt. The command above produces those numbers in `results/metrics.csv`.
 
-One earlier single run of the agents on the mid-semester paper (14 December 2026, no baseline) flagged all three planted gaps for the right reason and none of the three sound questions. Its Bloom levels matched the labels on 4 of 6 questions, and 2 of the 3 flagged questions got a rewrite that passed re-audit. It made 103 model calls in 332 seconds. One run on six questions is an anecdote, not a result.
+What we have is two full runs of the agents on the mid-semester paper, both on 14 December 2026 with `gemini-3.5-flash-lite` as the main model, and no baseline:
+
+| | Run 1 | Run 2 |
+| --- | --- | --- |
+| Sample questions checked | 6 | 5 (Q1 had been replaced by a placeholder while testing) |
+| Planted gaps flagged | 3 of 3 | 3 of 3 |
+| Sound questions wrongly flagged | 0 of 3 | 0 of 2 |
+| Planted-gap questions with a rewrite that passed re-audit | 2 of 3 (Q5, Q6) | 1 of 3 (Q5) |
+| Model calls, time | 103 calls, 332 s | 105 calls, 382 s, placeholder included |
+
+In run 1 the Bloom levels matched our labels on 4 of 6 questions. The flags were the same in both runs, but the rewrites were not. Two runs on one short paper show that the pipeline works; they do not measure how accurate it is.
 
 <br>
 
 ## Failure cases
 
-**1. Both rewrites of mid-semester Q4 failed re-audit.** Q4 needs Cohen's d with a pooled standard deviation, which no lecture explains. Lectrace flagged it correctly, but the Fix agent's first rewrite moved the question to a different Bloom level and the second moved it to Create and to the wrong CLO. Both failed the re-audit's Bloom/CLO check (`fix_target_check` in [`judge.py`](backend/lectrace/pipeline/judge.py)), so after two tries the question went to the teacher with no suggestion. The safeguard worked: no bad rewrite was offered. But the Fix agent could not hold the target level while removing the untaught calculation, and the teacher had to write the fix (that edit then passed its own audit).
+**1. Both rewrites of mid-semester Q4 failed re-audit, in both runs.** Q4 needs Cohen's d with a pooled standard deviation, which no lecture explains. Lectrace flagged it correctly, but in run 1 the Fix agent's first rewrite moved the question to a different Bloom level and the second moved it to Create and to the wrong CLO. Both failed the re-audit's Bloom/CLO check (`fix_target_check` in [`judge.py`](backend/lectrace/pipeline/judge.py)), so after two tries the question went to the teacher with no suggestion. The safeguard worked: no bad rewrite was offered. But the Fix agent could not hold the target level while removing the untaught calculation, and the teacher had to write the fix (that edit then passed its own audit).
 
-**2. Bloom levels read one step low.** In the same run, Q3 and Q4 (labelled Analyze: "analyse which category…") were read as Apply. A one-step difference is inside the course's `within_one` rule, so it did not cause a false flag, but it is why Bloom agreement is reported as kappa rather than assumed.
+**2. Rewrites vary between runs.** Q6 (item response theory, in no lecture) got a rewrite that passed in run 1. In run 2 both rewrites asked how bias affects estimates of student ability, which the lectures do not explain either, so both were flagged for coverage and the question was left for the teacher.
+
+**3. Bloom levels read one step low.** In run 1, Q3 and Q4 (labelled Analyze: "analyse which category…") were read as Apply. A one-step difference is inside the course's `within_one` rule, so it did not cause a false flag, but it is why Bloom agreement is reported as kappa rather than assumed.
 
 <br>
 
@@ -342,7 +371,7 @@ lectrace_ai/
 ├── run.ps1                  one-command setup and launch (Windows)
 ├── deploy/                  hosted demo: modal_app.py (API on Modal), modal_secret.py (stores the Gemini key)
 ├── data/                    the dataset: labels.csv (ground truth), lectures.csv, README
-├── results/                 evaluation output: metrics.csv, results.md, fix_review.csv
+├── results/                 where the evaluation harness writes metrics.csv, results.md and fix_review.csv
 ├── backend/
 │   ├── lectrace/
 │   │   ├── agents/          Concept, Coverage, Answer, Verifier, Bloom + OBE, Fix: prompts and typed outputs
@@ -425,7 +454,7 @@ Lectrace is our own design and code. The libraries and models below do the parsi
 | **Faaiz Muzzammil** (580525) | **Idea and development.** Came up with Lectrace: tracing each exam question back to the lectures that taught it. Built it: the agents and LangGraph pipeline, retrieval and concept graph, the API, the web app, the evaluation harness and tests, and the hosted demo. |
 | **Muhammad Masood Zaman** (539471) | **Feature ideas.** Suggested ideas for features of the app. |
 
-Built for the Generative AI course.
+Built for the Generative AI for Education course.
 
 <br>
 
