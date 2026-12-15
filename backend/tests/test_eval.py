@@ -7,6 +7,7 @@ import csv
 
 from sqlalchemy import select
 
+from lectrace.agents.coverage import QuestionInput
 from lectrace.db import Paper, QuestionAudit
 from lectrace.eval.__main__ import (
     POOLED,
@@ -24,8 +25,10 @@ from lectrace.eval.__main__ import (
     to_markdown,
     write_outputs,
 )
+from lectrace.eval.baseline import run_baseline
 from lectrace.eval.metrics import bloom_agreement, catch_rate, consistency, label_accuracy
 from lectrace.sample import content, dataset
+from lectrace.sample.build import build_files
 from lectrace.sample.content import GOLD
 
 
@@ -135,3 +138,30 @@ def test_evaluate_on_sample(rt, sample, tmp_path):
     assert evaluate(rt, paper_id, GOLD, runs=1, log=lambda *_: None)["systems"]["lectrace"]["catch_rate"]["recall"] == 1.0
     with rt.db.session() as s:
         assert s.scalars(select(QuestionAudit)).first() is None
+
+
+def test_baseline_sees_what_the_paper_prints_and_the_assumed_prior():
+    """The plain prompt gets the same facts as the agents, or the comparison is not fair."""
+    seen = {}
+
+    class OneAnswer:
+        def structured(self, *, prompt, schema, **_):
+            seen["prompt"] = prompt
+            return schema(items=[{"label": "Q1(c)", "flag": True, "bloom_level": "Remember"}])
+
+    q = QuestionInput(id=1, label="Q1(c)", text="List the phases.", declared_clo="CLO-3", declared_bloom="Evaluate")
+    run_baseline(
+        OneAnswer(), course="X", assessment_week=18, passages=[], questions=[q], trace=None,
+        assumed_prior="No statistics is assumed.",
+    )  # fmt: skip
+    assert "Q1(c): List the phases. [printed on the paper: CLO-3, Evaluate]" in seen["prompt"]
+    assert "No statistics is assumed." in seen["prompt"]
+
+
+def test_sample_file_names_are_safe_on_windows(tmp_path):
+    """A colon in a Windows file name hides the content in an alternate stream and leaves an empty file."""
+    files = build_files(tmp_path)
+    assert len(list(tmp_path.iterdir())) == len(files)
+    for path in files.values():
+        assert not set(path.name) & set(':<>"/\\|?*')
+        assert path.stat().st_size > 0

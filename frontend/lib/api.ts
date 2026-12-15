@@ -1,9 +1,15 @@
 // Typed client for the Lectrace API. One place for the base URL and error shape.
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
+const API_TARGET = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 
 /** True when the API runs on this machine; false for the hosted demo, which may be waking up. */
-export const IS_LOCAL_API = /^https?:\/\/(localhost|127\.|\[::1\])/i.test(API_URL);
+export const IS_LOCAL_API = /^https?:\/\/(localhost|127\.|\[::1\])/i.test(API_TARGET);
+
+/**
+ * Where the browser sends API calls. A hosted API is reached through the web app's own address
+ * (the rewrite in next.config.mjs), so a network that allows the site allows the API too.
+ */
+export const API_URL = IS_LOCAL_API ? API_TARGET : "";
 
 const UNREACHABLE = IS_LOCAL_API
   ? `Cannot reach the Lectrace server at ${API_URL}. Start it with “python -m lectrace” in the backend folder.`
@@ -104,7 +110,7 @@ export async function download(path: string): Promise<void> {
   try {
     res = await fetch(`${API_URL}${path}`, { cache: "no-store" });
   } catch {
-    throw new ApiError(`Cannot reach the Lectrace server at ${API_URL}.`, 0);
+    throw new ApiError(UNREACHABLE, 0);
   }
   if (!res.ok) throw await parseError(res);
   const blob = await res.blob();

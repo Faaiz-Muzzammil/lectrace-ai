@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 import uuid
 from pathlib import Path
@@ -23,6 +24,11 @@ def _ascii(s: str) -> str:
     for a, b in _ASCII.items():
         s = s.replace(a, b)
     return s
+
+
+def _file_stem(title: str) -> str:
+    """A title as a file name. Windows reads a colon as a hidden data stream and shows an empty file."""
+    return re.sub(r'\s*[:/\\|]\s*', " - ", re.sub(r'[<>"?*]', "", title)).strip()
 
 
 def write_pptx(path: Path, slides: list[content.Slide]) -> None:
@@ -223,7 +229,7 @@ def build_files(out_dir: Path) -> dict[str, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     files: dict[str, Path] = {}
     for lec in content.LECTURES:
-        stem = f"Lecture {lec['number']:02d} - {lec['title']}"
+        stem = f"Lecture {lec['number']:02d} - {_file_stem(lec['title'])}"
         if lec["format"] == "pdf":
             path = out_dir / f"{stem}.pdf"
             write_pdf(path, lec["slides"])

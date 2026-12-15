@@ -9,7 +9,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@number-flow/react": "^0.6.2",
     "@radix-ui/react-collapsible": "^1.2.1",
     "@tailwindcss/postcss": "^4.3.5",
     "animejs": "^5.0.0",
@@ -17,7 +16,6 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
-    "d3-shape": "^3.2.1",
     "lucide-react": "latest",
     "motion": "^14.14.0",
     "next": "latest",
@@ -32,7 +30,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/d3-shape": "^3.2.0",
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",

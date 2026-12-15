@@ -17,8 +17,8 @@ ground-truth labels that the team wrote. It is used for the demo, the tests and 
   taught by Dr. Sohail Iqbal at NUST-SEECS. Each sample lecture keeps the real lecture's main points in
   fewer slides and is placed on the week the course's lesson plan gives it (Week 9 is the mid-semester break).
 - **Transcript, exam papers, labels:** written by the team.
-- **Licence and permission:** <!-- TODO before submission: state the licence, and the course instructor's permission for the condensed slide content. -->
-  to be added.
+- **Licence:** the lecture content is condensed from the course slides and remains the instructor's. No open-source
+  licence is granted; please ask the team before reusing the code or data.
 
 The repository holds no binary course files. The lecture decks (`.pptx`, `.pdf`), the transcript (`.vtt`)
 and both papers (`.docx`) are generated from one source file,

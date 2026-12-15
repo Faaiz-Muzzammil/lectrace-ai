@@ -22,7 +22,7 @@ BASELINE_CHAR_BUDGET = 180_000
 
 SYSTEM = """You review an exam paper against the lecture material of a course.
 
-For each question decide whether it should be flagged. Flag a question if answering it needs something the lectures do not teach, or that is only taught after the assessment week, or a prerequisite that the lectures never cover, or if its Bloom level does not fit its course learning outcome. Also give the question's level on the revised Bloom's taxonomy and the course learning outcome (CLO) it assesses.
+For each question decide whether it should be flagged. Flag a question if answering it needs something the lectures do not teach, or that is only taught after the assessment week, or a prerequisite that the lectures never cover and that is not assumed prior knowledge, or if its Bloom level or topic does not fit the course learning outcome (CLO) or Bloom level printed beside it. Also give the question's level on the revised Bloom's taxonomy and the course learning outcome (CLO) it assesses.
 
 Support each judgement with up to three citations. A citation is the reference shown in square brackets before a lecture passage, e.g. L7-S3, and a short quote of 5 to 30 words copied exactly from that passage.
 
@@ -56,6 +56,7 @@ def run_baseline(
     questions: list[QuestionInput],
     trace: Trace,
     clos: list[dict[str, str]] | None = None,
+    assumed_prior: str = "",
 ) -> tuple[dict[str, BaselineItem], bool]:
     """Returns ({label: item}, truncated). `truncated` says the lectures did not all fit in the prompt."""
     blocks, used, truncated = [], 0, False
@@ -67,12 +68,18 @@ def run_baseline(
         blocks.append(block)
         used += len(block)
 
+    def printed(q: QuestionInput) -> str:
+        """The CLO and Bloom tag printed on the paper, which Lectrace's agents are judged against too."""
+        tags = [t for t in (q.declared_clo, q.declared_bloom) if t]
+        return f" [printed on the paper: {', '.join(tags)}]" if tags else ""
+
     qtext = "\n".join(
-        f"{q.label}: " + (f"(Shared introduction: {q.context}) " if q.context else "") + q.text for q in questions
+        f"{q.label}: " + (f"(Shared introduction: {q.context}) " if q.context else "") + q.text + printed(q) for q in questions
     )
     outcomes = "\n".join(f"- {c['code']} ({c.get('bloom_level', '')}): {c['description']}" for c in clos or [])
     prompt = (
         f"Course: {course}\nThe assessment is held in teaching week {assessment_week}.\n\n"
+        + (f"ASSUMED PRIOR KNOWLEDGE\n{assumed_prior.strip()}\n\n" if assumed_prior.strip() else "")
         + (f"COURSE LEARNING OUTCOMES\n{outcomes}\n\n" if outcomes else "")
         + "LECTURE MATERIAL\n" + "\n\n".join(blocks) + f"\n\nEXAM QUESTIONS\n{qtext}"
     )

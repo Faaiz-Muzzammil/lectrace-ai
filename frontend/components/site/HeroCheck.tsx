@@ -1,7 +1,7 @@
 "use client";
 
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Marked, Typed, type AgentKey } from "@/components/paper/LiveCheck";
 
 /*
@@ -139,8 +139,16 @@ function Pointer({ lead }: { lead: boolean }) {
   );
 }
 
+const REDUCED = "(prefers-reduced-motion: reduce)";
+function watchReduced(notify: () => void) {
+  const query = window.matchMedia(REDUCED);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+}
+
 export function HeroCheck() {
-  const reduce = useReducedMotion();
+  // The server cannot know this setting, so the first render matches its HTML and then updates.
+  const reduce = useSyncExternalStore(watchReduced, () => window.matchMedia(REDUCED).matches, () => false);
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
   const view = useRef<HTMLDivElement>(null);

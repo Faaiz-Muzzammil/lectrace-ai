@@ -18,7 +18,7 @@ a revised paper, an audit report and an OBE sheet. Nothing changes without the t
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-000000?style=flat-square&logo=react&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini_API-000000?style=flat-square&logo=googlegemini&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-147-000000?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-149-000000?style=flat-square)
 
 **[Live demo](https://lectrace-ai.vercel.app)** · [How it works](#how-it-works) · [Quick start](#quick-start) · [Data](#data) · [Accuracy](#how-accuracy-is-protected) · [Evaluation](#evaluation) · [Failure cases](#failure-cases) · [Limitations](#limitations) · [Credits](#credits)
 
@@ -165,6 +165,8 @@ Open **http://localhost:3000** and choose **Load the sample course**.
    The model and rate settings are copied from `backend/.env`. The API accepts changes only from `https://lectrace-ai.vercel.app`; set `LECTRACE_WEB_ORIGIN` to your own web app's address when you run `modal deploy`.
 2. **Web app on Vercel:** import this repository, set **Root Directory** to `frontend`, and add the environment variable `NEXT_PUBLIC_API_URL` with the API address from step 1.
 
+The browser only ever talks to the web app's own address: `next.config.mjs` passes `/api` on to the hosted API. A school or office network that allows the site therefore allows the whole app, even if it blocks the API's host.
+
 The API can't run on Vercel itself: it needs a long-lived process for audit runs and more room than a serverless function allows.
 
 <br>
@@ -181,7 +183,7 @@ The dataset is in [`data/`](data/). It is **self-built**: one course, condensed 
 | Questions | **16**, of which **7** have a planted gap (3 and 4) |
 | Labels | [`data/labels.csv`](data/labels.csv): coverage, taught before the exam, prerequisites, Bloom level, CLO and the planted gap for every question |
 | Source | Lectures condensed from Dr. Sohail Iqbal's GAIE-801 slides (NUST-SEECS). Transcript, papers and labels written by the team. |
-| Licence | <!-- TODO before submission: licence, and the instructor's permission for the condensed slides --> To be added. |
+| Licence | Lecture content is condensed from the course slides and remains the instructor's. No open-source licence is granted; please ask the team before reusing the code or data. |
 
 The planted gaps cover every kind of problem Lectrace checks for: a topic in no lecture, a topic only named in passing, a topic taught after the exam, a missing prerequisite, and a question whose Bloom level does not fit its CLO.
 
@@ -254,7 +256,7 @@ A ten-question paper takes roughly **60 to 150 model calls** on its first run. R
 
 The harness runs two systems on the same questions and scores both against [`data/labels.csv`](data/labels.csv):
 
-- **Baseline** ([`baseline.py`](backend/lectrace/eval/baseline.py)): the same Gemini model, given the same lectures, CLOs and paper in **one plain prompt**, asked for the same judgement (flag, Bloom level, CLO, supporting slides). No agents, no retrieval, no checking.
+- **Baseline** ([`baseline.py`](backend/lectrace/eval/baseline.py)): the same Gemini model, given the same lectures, CLOs, assumed prior knowledge and paper (with its printed CLO and Bloom tags) in **one plain prompt**, asked for the same judgement (flag, Bloom level, CLO, supporting slides). No agents, no retrieval, no checking.
 - **Lectrace**: the full agent pipeline.
 
 ```bash
@@ -324,7 +326,7 @@ cd backend
 .venv/Scripts/python -m pytest
 ```
 
-The **147 tests** never call Gemini. A scripted model plays each agent against the real pipeline. It makes real tool calls, quotes real passage text, and submits through the same schemas, so retrieval, citation checking, the fix loop and exports run as they do in production. The Gemini request format is checked against the installed SDK with a mock transport.
+The **149 tests** never call Gemini. A scripted model plays each agent against the real pipeline. It makes real tool calls, quotes real passage text, and submits through the same schemas, so retrieval, citation checking, the fix loop and exports run as they do in production. The Gemini request format is checked against the installed SDK with a mock transport.
 
 ```bash
 cd frontend
@@ -354,7 +356,7 @@ lectrace_ai/
 │   │   ├── sample/          the sample course (content.py), its files (build.py) and data/ export (dataset.py)
 │   │   ├── api.py           FastAPI endpoints and input validation
 │   │   └── services.py      ingestion, graph build and audit runs
-│   ├── tests/               147 tests, including end-to-end runs through the real graphs
+│   ├── tests/               149 tests, including end-to-end runs through the real graphs
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/
@@ -411,7 +413,7 @@ Lectrace is our own design and code. The libraries and models below do the parsi
 - **Free-tier handling:** a model client with a persistent response cache, per-model rate limits, fallback models and short, terse prompts.
 - **Recordings:** class recordings and transcripts turned into timed, citable passages.
 - **Outputs:** the revised paper, audit report and OBE sheet, and a before/after view.
-- **The dataset and evaluation:** the sample course and its labels, the single-prompt baseline, the evaluation harness, and 147 tests with a scripted model.
+- **The dataset and evaluation:** the sample course and its labels, the single-prompt baseline, the evaluation harness, and 149 tests with a scripted model.
 - **The web app** (Next.js) and API (FastAPI).
 
 <br>
@@ -436,16 +438,16 @@ Built for the Generative AI course.
 | [Google Gemini](https://ai.google.dev/gemini-api) (Flash and Flash-Lite models, via the Gemini API) | every agent, the baseline, transcribing recordings, describing pictures | Gemini API terms of service |
 | [BAAI `bge-small-en-v1.5`](https://huggingface.co/BAAI/bge-small-en-v1.5), run through [FastEmbed](https://github.com/qdrant/fastembed) | lecture embeddings, on the local machine | MIT |
 
-**Libraries.** Backend: [LangGraph](https://github.com/langchain-ai/langgraph), [Google Gen AI SDK](https://github.com/googleapis/python-genai), [FastAPI](https://fastapi.tiangolo.com), [Uvicorn](https://www.uvicorn.org), [Pydantic](https://docs.pydantic.dev) and pydantic-settings, [SQLAlchemy](https://www.sqlalchemy.org) with SQLite, [ChromaDB](https://www.trychroma.com), [FastEmbed](https://github.com/qdrant/fastembed), [NetworkX](https://networkx.org), [RapidFuzz](https://github.com/rapidfuzz/RapidFuzz), [python-pptx](https://github.com/scanny/python-pptx), [python-docx](https://github.com/python-openxml/python-docx), [PyMuPDF](https://pymupdf.readthedocs.io), [openpyxl](https://openpyxl.readthedocs.io), [scikit-learn](https://scikit-learn.org) (precision, recall, Cohen's kappa), [pytest](https://pytest.org), [HTTPX](https://www.python-httpx.org); optional [Docling](https://github.com/docling-project/docling) and [Langfuse](https://langfuse.com). Web app: [Next.js](https://nextjs.org), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com), [Radix UI](https://www.radix-ui.com), [Motion](https://motion.dev), [anime.js](https://animejs.com), [SWR](https://swr.vercel.app), [Lucide](https://lucide.dev) icons, [NumberFlow](https://number-flow.barvian.me), [d3-shape](https://d3js.org/d3-shape), [Zod](https://zod.dev), [ansi-to-react](https://github.com/nteract/ansi-to-react), class-variance-authority, clsx, tailwind-merge and react-use-measure.
+**Libraries.** Backend: [LangGraph](https://github.com/langchain-ai/langgraph), [Google Gen AI SDK](https://github.com/googleapis/python-genai), [FastAPI](https://fastapi.tiangolo.com), [Uvicorn](https://www.uvicorn.org), [Pydantic](https://docs.pydantic.dev) and pydantic-settings, [SQLAlchemy](https://www.sqlalchemy.org) with SQLite, [ChromaDB](https://www.trychroma.com), [FastEmbed](https://github.com/qdrant/fastembed), [NetworkX](https://networkx.org), [RapidFuzz](https://github.com/rapidfuzz/RapidFuzz), [python-pptx](https://github.com/scanny/python-pptx), [python-docx](https://github.com/python-openxml/python-docx), [PyMuPDF](https://pymupdf.readthedocs.io), [openpyxl](https://openpyxl.readthedocs.io), [scikit-learn](https://scikit-learn.org) (precision, recall, Cohen's kappa), [pytest](https://pytest.org), [HTTPX](https://www.python-httpx.org); optional [Docling](https://github.com/docling-project/docling) and [Langfuse](https://langfuse.com). Web app: [Next.js](https://nextjs.org), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com), [Radix UI](https://www.radix-ui.com), [Motion](https://motion.dev), [anime.js](https://animejs.com), [SWR](https://swr.vercel.app), [Lucide](https://lucide.dev) icons, [Zod](https://zod.dev), [ansi-to-react](https://github.com/nteract/ansi-to-react), class-variance-authority, clsx, tailwind-merge and react-use-measure.
 
 **Borrowed code.** These UI components were copied into the repository from their registries and then adapted:
 
 | Component | Source | In |
 | --- | --- | --- |
-| Animated background, animated group, sliding number, text shimmer | [Motion Primitives](https://motion-primitives.com) by ibelick (MIT) | `frontend/components/kit/` |
+| Animated background, sliding number | [Motion Primitives](https://motion-primitives.com) by ibelick (MIT) | `frontend/components/kit/` |
 | Terminal, scroll fade | [Watermelon UI](https://ui.watermelon.sh) | `frontend/components/kit/` |
 | Button | [shadcn/ui](https://ui.shadcn.com) (MIT) | `frontend/components/kit/button.tsx` |
-| Hold button | [Kokonut UI](https://kokonutui.com) by Dorian Baffier (MIT) | `frontend/components/kokonutui/` |
+| Blur text, count up, glare hover, magnet, spotlight card | [React Bits](https://reactbits.dev) by David Haz (MIT + Commons Clause) | `frontend/components/reactbits/` |
 
 **Fonts:** Geist and Geist Mono (Vercel), Source Serif 4 (Adobe), all under the SIL Open Font License, served through `next/font`.
 

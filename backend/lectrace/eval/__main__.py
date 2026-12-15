@@ -145,7 +145,7 @@ def collect(rt: Runtime, paper_id: int, gold: dict[str, dict[str, Any]], runs: i
         t0 = time.monotonic()
         items, truncated = run_baseline(
             rt.llm, course=course_name, assessment_week=ctx.assessment_week, passages=passages,
-            questions=questions, trace=trace, clos=ctx.clos,
+            questions=questions, trace=trace, clos=ctx.clos, assumed_prior=ctx.assumed_prior,
         )  # fmt: skip
         base["seconds"].append(time.monotonic() - t0)
         base["calls"].append(int(trace.stats["llm_calls"]))

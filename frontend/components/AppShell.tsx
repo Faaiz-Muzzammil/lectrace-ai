@@ -132,7 +132,7 @@ function StatusButton() {
           {offline ? (
             <div className="stack gap-12 muted">
               <p>
-                The web app could not reach <span className="mono">{API_URL}</span>.
+                The web app could not reach {IS_LOCAL_API ? <span className="mono">{API_URL}</span> : "the Lectrace server"}.
               </p>
               {IS_LOCAL_API ? (
                 <p>
